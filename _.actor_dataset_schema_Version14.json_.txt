@@ -1,0 +1,45 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "pasteTitle": {
+            "type": "string",
+            "title": "Paste Title"
+        },
+        "url": {
+            "type": "string",
+            "title": "Paste URL"
+        },
+        "keywordsMatched": {
+            "type": "array",
+            "items": { "type": "string" },
+            "title": "Keywords Matched"
+        },
+        "excerpts": {
+            "type": "array",
+            "items": { "type": "string" },
+            "title": "Excerpts with Keywords or Domains"
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp of Detection"
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": ["pasteTitle", "url", "keywordsMatched", "timestamp"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "pasteTitle": { "label": "Paste Title", "format": "text" },
+                    "url": { "label": "Paste URL", "format": "link" },
+                    "keywordsMatched": { "label": "Keywords Matched", "format": "array" },
+                    "timestamp": { "label": "Detection Timestamp", "format": "datetime-local" }
+                }
+            }
+        }
+    }
+}

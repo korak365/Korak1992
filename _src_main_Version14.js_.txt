@@ -1,0 +1,69 @@
+// Import required modules
+import { Actor } from 'apify';
+import { CheerioCrawler, Dataset } from 'crawlee';
+
+await Actor.init();
+
+const {
+    targetDomains = [],
+    pasteSites = [],
+    maxRequestsPerCrawl = 50,
+    keywords = [],
+} = (await Actor.getInput()) || {};
+
+const proxyConfiguration = await Actor.createProxyConfiguration();
+
+// Create crawler
+const crawler = new CheerioCrawler({
+    proxyConfiguration,
+    maxRequestsPerCrawl,
+    maxConcurrency: 5, // Adjust concurrency based on the site's TOS compliance.
+    async requestHandler({ request, $, log }) {
+        const { url } = request;
+        log.info(`Scraping: ${url}`);
+
+        // Extract paste details
+        const pasteTitle = $('title').text().trim() || 'Untitled';
+        const rawText = $('body').text(); // Extract whole page text for keyword search.
+
+        // Search for domains and keywords
+        let matchedKeywords = [];
+        let excerpts = [];
+
+        const searchItems = [...targetDomains, ...keywords];
+        for (const item of searchItems) {
+            const regex = new RegExp(`.{0,50}\\b${item}\\b.{0,50}`, 'gi'); // Get excerpts around keywords.
+            if (rawText.match(regex)) {
+                matchedKeywords.push(item);
+                excerpts.push(...rawText.match(regex));
+            }
+        }
+
+        // Save to dataset if matches are found
+        if (matchedKeywords.length > 0) {
+            await Dataset.pushData({
+                pasteTitle,
+                url,
+                keywordsMatched: matchedKeywords,
+                excerpts,
+                timestamp: new Date().toISOString(),
+            });
+        }
+
+        // Enqueue more links if pagination is detected
+        const paginationLinks = $('a.pagination-next').map((i, el) => $(el).attr('href')).get();
+        for (const link of paginationLinks) {
+            await crawler.addRequests([{ url: link }]);
+        }
+    },
+});
+
+// Enqueue initial paste sites
+pasteSites.forEach((site) => {
+    crawler.addRequests([{ url: site.url }]);
+});
+
+// Run crawler
+await crawler.run();
+
+await Actor.exit();

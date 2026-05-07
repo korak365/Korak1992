@@ -1,0 +1,17 @@
+{
+    "actorSpecification": 1,
+    "name": "leaked-credential-monitor",
+    "title": "Leaked Credential Monitor",
+    "description": "Ethically monitors paste sites for mentions of a specific domain or leaked credentials.",
+    "version": "0.0",
+    "meta": {
+        "templateId": "ai-generated-actor",
+        "generatedBy": "copilot-2026"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile"
+}

@@ -1,0 +1,37 @@
+{
+    "title": "Input Schema for Leaked Credential Monitor",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "targetDomains": {
+            "title": "Domains to Monitor",
+            "type": "array",
+            "description": "List of domains to monitor for mentions (e.g., yourcompany.com). Use domains you are authorized to monitor.",
+            "editor": "stringArray",
+            "prefill": ["example.com"]
+        },
+        "pasteSites": {
+            "title": "Paste Sites",
+            "type": "array",
+            "description": "Public paste sites to scrape. Only use publicly available and TOS-compliant sites.",
+            "editor": "requestListSources",
+            "prefill": [
+                { "url": "https://example-paste-site.com" }
+            ]
+        },
+        "maxRequestsPerCrawl": {
+            "title": "Maximum Pages to Scrape",
+            "type": "integer",
+            "description": "Set the maximum number of pages to scrape per session.",
+            "default": 50
+        },
+        "keywords": {
+            "title": "Additional Keywords to Search",
+            "type": "array",
+            "description": "List of additional keywords to monitor in conjunction with target domains.",
+            "editor": "stringArray",
+            "default": ["login", "password", "credential dump"]
+        }
+    },
+    "required": ["targetDomains", "pasteSites"]
+}
